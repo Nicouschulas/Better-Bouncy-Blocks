@@ -105,3 +105,10 @@ messages:
   vault-disabled: "&cVault is not installed or no economy plugin was found!"
   consumable-disabled: "&cConsumable bouncy blocks are currently disabled!"
   inventory-full: "&cYour inventory is full!"
+
+
+# --- config version ---
+
+# Do NOT change this value manually!
+# Used for automatic migrations.
+config-version: 1
