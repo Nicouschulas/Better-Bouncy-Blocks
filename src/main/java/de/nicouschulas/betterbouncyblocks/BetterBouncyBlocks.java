@@ -1,10 +1,14 @@
 package de.nicouschulas.betterbouncyblocks;
 
+import java.io.File;
 import java.io.InputStream;
+import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
+import java.util.Collections;
 import java.util.Objects;
 import java.util.Scanner;
+import java.util.logging.Level;
 import java.util.regex.Pattern;
 
 import com.google.gson.JsonArray;
@@ -18,6 +22,12 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.milkbowl.vault.economy.Economy;
 import org.bstats.bukkit.Metrics;
+import dev.dejvokep.boostedyaml.YamlDocument;
+import dev.dejvokep.boostedyaml.dvs.versioning.BasicVersioning;
+import dev.dejvokep.boostedyaml.settings.dumper.DumperSettings;
+import dev.dejvokep.boostedyaml.settings.general.GeneralSettings;
+import dev.dejvokep.boostedyaml.settings.loader.LoaderSettings;
+import dev.dejvokep.boostedyaml.settings.updater.UpdaterSettings;
 
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -28,6 +38,8 @@ import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class BetterBouncyBlocks extends JavaPlugin implements Listener {
+
+    private YamlDocument config;
 
     private Component chatPrefix;
     private final MiniMessage miniMessage = MiniMessage.miniMessage();
@@ -41,12 +53,32 @@ public final class BetterBouncyBlocks extends JavaPlugin implements Listener {
     public void onEnable() {
         getLogger().info("BetterBouncyBlocks is starting...");
 
-        saveDefaultConfig();
+        try {
+            this.config = YamlDocument.create(
+                    new File(getDataFolder(), "config.yml"),
+                    Objects.requireNonNull(getResource("config.yml"), "Default config.yml not found in JAR"),
+                    GeneralSettings.DEFAULT,
+                    LoaderSettings.builder()
+                            .setAutoUpdate(true)
+                            .build(),
+                    DumperSettings.DEFAULT,
+                    UpdaterSettings.builder()
+                            .setVersioning(new BasicVersioning("config-version"))
+                            .setOptionSorting(UpdaterSettings.OptionSorting.SORT_BY_DEFAULTS)
+                            .setKeepAll(false)
+                            .build()
+            );
+        } catch (IOException e) {
+            getLogger().log(Level.SEVERE, "Could not load or update config.yml!", e);
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+
+        loadConfigValues();
 
         setupEconomy();
 
         this.bounceListener = new BounceListener(this);
-        reloadConfig();
 
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(bounceListener, this);
@@ -95,7 +127,18 @@ public final class BetterBouncyBlocks extends JavaPlugin implements Listener {
 
     @Override
     public void reloadConfig() {
-        super.reloadConfig();
+        if (this.config == null) {
+            return;
+        }
+        try {
+            this.config.reload();
+            loadConfigValues();
+        } catch (IOException e) {
+            getLogger().log(Level.SEVERE, "Could not reload config.yml!", e);
+        }
+    }
+
+    private void loadConfigValues() {
         loadPrefix();
         if (bounceListener != null) {
             bounceListener.reloadValues();
@@ -103,12 +146,12 @@ public final class BetterBouncyBlocks extends JavaPlugin implements Listener {
     }
 
     private void loadPrefix() {
-        String rawPrefix = getConfig().getString("prefix", "&7[&cBBB&7] ");
+        String rawPrefix = config.getString("prefix", "&7[&cBBB&7] ");
         this.chatPrefix = parse(rawPrefix);
     }
 
     public Component getFormattedMessage(String messageKey) {
-        String message = getConfig().getString("messages." + messageKey, "Message not found: " + messageKey);
+        String message = config.getString("messages." + messageKey, "Message not found: " + messageKey);
         return this.chatPrefix.append(parse(message));
     }
 
@@ -145,11 +188,11 @@ public final class BetterBouncyBlocks extends JavaPlugin implements Listener {
     }
 
     private void checkForUpdates() {
-        if (!getConfig().getBoolean("update-checker.enabled", true)) {
+        if (!config.getBoolean("update-checker.enabled", true)) {
             return;
         }
 
-        final String notifyMethod = getConfig().getString("update-checker.notify-method", "both");
+        final String notifyMethod = config.getString("update-checker.notify-method", "both");
         final String currentVersion = getPluginMeta().getVersion();
 
         Bukkit.getScheduler().runTaskAsynchronously(this, () -> {
@@ -189,11 +232,11 @@ public final class BetterBouncyBlocks extends JavaPlugin implements Listener {
 
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
-        if (!getConfig().getBoolean("update-checker.enabled", true)) {
+        if (!config.getBoolean("update-checker.enabled", true)) {
             return;
         }
 
-        String notifyMethod = getConfig().getString("update-checker.notify-method", "both");
+        String notifyMethod = config.getString("update-checker.notify-method", "both");
 
         if (this.latestVersion != null) {
             Player player = event.getPlayer();
