@@ -1,5 +1,6 @@
 package de.nicouschulas.betterbouncyblocks;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -52,26 +53,28 @@ public class BounceListener implements Listener {
     }
 
     public void reloadValues() {
-        String configBlockName = plugin.getConfig().getString("block", "SLIME_BLOCK").toUpperCase();
+        var config = plugin.getYamlConfig();
+
+        String configBlockName = config.getString("block", "SLIME_BLOCK").toUpperCase();
         this.targetMaterial = Material.matchMaterial(configBlockName);
-        this.velocityMultiplier = plugin.getConfig().getDouble("velocity-multiplier", 2.0);
-        this.noDamageTicks = plugin.getConfig().getInt("no-damage-ticks", 0);
-        this.wgEnabled = plugin.getConfig().getBoolean("worldguard.enabled", false);
+        this.velocityMultiplier = config.getDouble("velocity-multiplier", 2.0);
+        this.noDamageTicks = config.getInt("no-damage-ticks", 0);
+        this.wgEnabled = config.getBoolean("worldguard.enabled", false);
 
         this.allowedRegions.clear();
-        for (String region : plugin.getConfig().getStringList("worldguard.regions")) {
+        for (String region : config.getStringList("worldguard.regions", Collections.emptyList())) {
             this.allowedRegions.add(region.toLowerCase());
         }
 
-        this.consumableEnabled = plugin.getConfig().getBoolean("consumable-block.enabled", true);
-        String consumableBlockName = plugin.getConfig().getString("consumable-block.block", "MAGENTA_GLAZED_TERRACOTTA").toUpperCase();
+        this.consumableEnabled = config.getBoolean("consumable-block.enabled", true);
+        String consumableBlockName = config.getString("consumable-block.block", "MAGENTA_GLAZED_TERRACOTTA").toUpperCase();
         this.consumableMaterial = Material.matchMaterial(consumableBlockName);
-        this.consumableVelocityMultiplier = plugin.getConfig().getDouble("consumable-block.velocity-multiplier", 1.5);
-        this.consumableNoDamageTicks = plugin.getConfig().getInt("consumable-block.no-damage-ticks", 40);
-        this.consumableWgEnabled = plugin.getConfig().getBoolean("consumable-block.worldguard.enabled", false);
+        this.consumableVelocityMultiplier = config.getDouble("consumable-block.velocity-multiplier", 1.5);
+        this.consumableNoDamageTicks = config.getInt("consumable-block.no-damage-ticks", 40);
+        this.consumableWgEnabled = config.getBoolean("consumable-block.worldguard.enabled", false);
 
         this.consumableAllowedRegions.clear();
-        for (String region : plugin.getConfig().getStringList("consumable-block.worldguard.regions")) {
+        for (String region : config.getStringList("consumable-block.worldguard.regions", Collections.emptyList())) {
             this.consumableAllowedRegions.add(region.toLowerCase());
         }
     }

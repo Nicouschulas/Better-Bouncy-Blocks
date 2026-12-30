@@ -61,7 +61,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
             return;
         }
 
-        if (!plugin.getConfig().getBoolean("consumable-block.enabled", true)) {
+        if (!plugin.getYamlConfig().getBoolean("consumable-block.enabled", true)) {
             sender.sendMessage(plugin.getFormattedMessage("consumable-disabled"));
             return;
         }
@@ -97,16 +97,16 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         ItemStack items = new ItemStack(material, amount);
         Map<Integer, ItemStack> leftover = target.getInventory().addItem(items);
 
-        String rawGiveMsg = plugin.getConfig().getString("messages.give-success", "")
+        String rawGiveMsg = plugin.getYamlConfig().getString("messages.give-success", "")
                 .replace("%amount%", String.valueOf(amount))
                 .replace("%block%", material.name())
                 .replace("%player%", target.getName());
-        sender.sendMessage(plugin.parse(plugin.getConfig().getString("prefix", "") + rawGiveMsg));
+        sender.sendMessage(plugin.parse(plugin.getYamlConfig().getString("prefix", "") + rawGiveMsg));
 
-        String rawReceiveMsg = plugin.getConfig().getString("messages.receive-success", "")
+        String rawReceiveMsg = plugin.getYamlConfig().getString("messages.receive-success", "")
                 .replace("%amount%", String.valueOf(amount))
                 .replace("%block%", material.name());
-        target.sendMessage(plugin.parse(plugin.getConfig().getString("prefix", "") + rawReceiveMsg));
+        target.sendMessage(plugin.parse(plugin.getYamlConfig().getString("prefix", "") + rawReceiveMsg));
 
         if (!leftover.isEmpty()) {
             for (ItemStack item : leftover.values()) {
@@ -127,7 +127,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
             return;
         }
 
-        if (!plugin.getConfig().getBoolean("consumable-block.enabled", false)) {
+        if (!plugin.getYamlConfig().getBoolean("consumable-block.enabled", false)) {
             player.sendMessage(plugin.getFormattedMessage("consumable-disabled"));
             return;
         }
@@ -148,13 +148,13 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
             }
         }
 
-        double pricePerBlock = plugin.getConfig().getDouble("consumable-block.price", 50.0);
+        double pricePerBlock = plugin.getYamlConfig().getDouble("consumable-block.price", 50.0);
         double totalPrice = pricePerBlock * amount;
 
         if (!plugin.getEconomy().has(player, totalPrice)) {
-            String rawMsg = plugin.getConfig().getString("messages.not-enough-money", "")
+            String rawMsg = plugin.getYamlConfig().getString("messages.not-enough-money", "")
                     .replace("%price%", String.format("%.2f", totalPrice));
-            player.sendMessage(plugin.parse(plugin.getConfig().getString("prefix", "") + rawMsg));
+            player.sendMessage(plugin.parse(plugin.getYamlConfig().getString("prefix", "") + rawMsg));
             return;
         }
 
@@ -178,11 +178,11 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
         ItemStack items = new ItemStack(material, amount);
         Map<Integer, ItemStack> leftover = player.getInventory().addItem(items);
 
-        String rawBuyMsg = plugin.getConfig().getString("messages.buy-success", "")
+        String rawBuyMsg = plugin.getYamlConfig().getString("messages.buy-success", "")
                 .replace("%amount%", String.valueOf(amount))
                 .replace("%block%", material.name())
                 .replace("%price%", String.format("%.2f", totalPrice));
-        player.sendMessage(plugin.parse(plugin.getConfig().getString("prefix", "") + rawBuyMsg));
+        player.sendMessage(plugin.parse(plugin.getYamlConfig().getString("prefix", "") + rawBuyMsg));
 
         if (!leftover.isEmpty()) {
             for (ItemStack item : leftover.values()) {
@@ -205,7 +205,7 @@ public class CommandHandler implements CommandExecutor, TabCompleter {
     }
 
     private Material getConsumableMaterial() {
-        String blockName = plugin.getConfig().getString("consumable-block.block", "MAGENTA_GLAZED_TERRACOTTA").toUpperCase();
+        String blockName = plugin.getYamlConfig().getString("consumable-block.block", "MAGENTA_GLAZED_TERRACOTTA").toUpperCase();
         return Material.matchMaterial(blockName);
     }
 

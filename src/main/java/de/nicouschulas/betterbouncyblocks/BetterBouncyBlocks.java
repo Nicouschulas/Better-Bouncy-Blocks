@@ -5,7 +5,6 @@ import java.io.InputStream;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
-import java.util.Collections;
 import java.util.Objects;
 import java.util.Scanner;
 import java.util.logging.Level;
@@ -74,11 +73,10 @@ public final class BetterBouncyBlocks extends JavaPlugin implements Listener {
             return;
         }
 
+        this.bounceListener = new BounceListener(this);
         loadConfigValues();
 
         setupEconomy();
-
-        this.bounceListener = new BounceListener(this);
 
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(bounceListener, this);
@@ -115,6 +113,10 @@ public final class BetterBouncyBlocks extends JavaPlugin implements Listener {
 
         this.economy = rsp.getProvider();
         getLogger().info("Vault economy hooked successfully!");
+    }
+
+    public YamlDocument getYamlConfig() {
+        return this.config;
     }
 
     public Economy getEconomy() {
