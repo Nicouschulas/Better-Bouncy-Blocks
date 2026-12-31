@@ -44,7 +44,7 @@
                             <relocations>
                                 <relocation>
                                     <pattern>org.bstats</pattern>
-                                    <shadedPattern>de.nicouschulas.betterbouncyblocks</shadedPattern>
+                                    <shadedPattern>de.nicouschulas.betterbouncyblocks.libs.bstats</shadedPattern>
                                 </relocation>
                                 <relocation>
                                     <pattern>dev.dejvokep.boostedyaml</pattern>
