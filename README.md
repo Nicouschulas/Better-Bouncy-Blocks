@@ -21,7 +21,7 @@
 
 **Customizable Messages**: Tailor nearly all plugin messages to match your server's style. You can use both modern MiniMessage tags and legacy color codes at the same time!
 
-**Update Notifications**: An automatic update checker can be configured to notify you in the console or directly in-game (or both) when a new version is available. It can be easily toggled on/off in the configuration
+**Easy Updates**: An automatic update checker can be configured to notify you in the console or directly in-game (or both) when a new version is available. It can be easily toggled on/off in the configuration. Furthermore, your config will update automatically with each new version without changing your settings!
 
 ## **📥 Downloads:**
 Modrinth: https://modrinth.com/plugin/betterbouncyblocks
@@ -49,7 +49,6 @@ Spigot: https://www.spigotmc.org/resources/bbb-better-bouncy-blocks.134059/
 ## **📆 Planned features:**
 - configurable jump sound
 - configurable jump particles
-- config updater
 - multiple blocks at the same time (not only one)
 - folia support
 
