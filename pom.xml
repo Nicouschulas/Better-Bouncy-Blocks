@@ -48,7 +48,7 @@
                                 </relocation>
                                 <relocation>
                                     <pattern>dev.dejvokep.boostedyaml</pattern>
-                                    <shadedPattern>de.nicouschulas.customhitcommand.libs.boostedyaml</shadedPattern>
+                                    <shadedPattern>de.nicouschulas.betterbouncyblocks.libs.boostedyaml</shadedPattern>
                                 </relocation>
                             </relocations>
                             <filters>
